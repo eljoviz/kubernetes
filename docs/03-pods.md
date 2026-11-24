@@ -310,12 +310,16 @@ kubectl describe pod pod-multicontenedor
 kubectl exec pod-multicontenedor -c contenedor1 -- /bin/cat /usr/share/nginx/html/index.html
 kubectl exec pod-multicontenedor -c contenedor2 -- /bin/cat /html/index.html
 
-# 4. Redirigir el puerto 8081 local al puerto 80 del Pod y abrir http://localhost:8081
-kubectl port-forward pod/pod-multicontenedor 8081:80
+# 4. Redirigir el puerto local al puerto 80 del Pod (por ejemplo 8080:80 o 8081:80)
+kubectl port-forward pod/pod-multicontenedor 8080:80
 
 # 5. Eliminar el Pod al terminar
 kubectl delete -f pod_multicontenedor.yaml
 ```
+
+En la captura se observa el manifiesto `pod_multicontenedor.yaml`, el acceso con `kubectl exec -c contenedor1`, la redirección `kubectl port-forward pod/pod-multicontenedor 8080:80` y el navegador mostrando `http://localhost:8080` con las fechas que `contenedor2` va añadiendo cada segundo al fichero compartido `index.html`:
+
+![Pod multicontenedor compartiendo volumen entre nginx y debian](../img/pods/14-tarea33-pod-multicontenedor.png)
 
 ---
 [⬅️ 2. Instalación](02-instalacion.md) | [Volver al Índice](../README.md) | [Siguiente: 4. ReplicaSets ➡️](04-replica-sets.md)
