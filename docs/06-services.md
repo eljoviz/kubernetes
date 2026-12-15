@@ -135,7 +135,7 @@ kubectl get all
 
 ![Despliegue del Deployment de MariaDB](../img/services/01-mariadb-apply-deployment.png)
 
-### 2. Service `ClusterIP` (`mariadb-srv.yaml`) y explicación de `targetPort`
+### 2. Service `ClusterIP` (`mariadb-srv.yaml`) y explicación de `targetPort` y `selector`
 ```yaml
 apiVersion: v1
 kind: Service
@@ -145,17 +145,19 @@ spec:
   type: ClusterIP
   ports:
   - name: service-bd
-    port: 3306            # Puerto que expone el Service dentro del clúster
-    targetPort: db-port   # 👈 Puerto destino dentro del Pod (referencia por nombre a db-port = 3306)
+    port: 3306
+    targetPort: db-port   # ◄══ [1] Puerto destino en el Pod
   selector:
-    app: mariadb          # 👈 Selector de etiquetas: enlaza el Service con los Pods que tengan app=mariadb
+    app: mariadb          # ◄══ [2] Selector (balanceador)
 ```
 
-> **¿Qué hace `targetPort`?**
-> `targetPort` indica a qué **puerto real del contenedor (Pod)** debe redirigir el tráfico que llega al `port` del Service (`3306`). En lugar de repetir el número `3306`, aquí se usa el **nombre simbólico `db-port`** definido en `mariadb-deployment.yaml` (`ports -> name: db-port -> containerPort: 3306`). Esto permite cambiar el puerto interno del contenedor en el Deployment sin tener que modificar el Service.
->
-> **¿Para qué sirve `selector`?**
-> El **`selector`** (`app: mariadb`) es la pieza que **convierte al Service en balanceador**: busca todos los Pods activos que tengan esa etiqueta en su `metadata.labels` y **reparte (balancea) el tráfico** entre ellos automáticamente, aunque los Pods se reinicien, cambien de IP o se escalen a más réplicas.
+> [!IMPORTANT]
+> **[1] ¿Qué hace `targetPort`?**
+> Indica a qué **puerto real del contenedor (Pod)** debe redirigir el tráfico que llega al `port: 3306` del Service. Aquí usa el nombre simbólico **`db-port`** definido en `mariadb-deployment.yaml` (`containerPort: 3306`), permitiendo desacoplar el puerto del Service del puerto interno del contenedor.
+
+> [!TIP]
+> **[2] ¿Para qué sirve `selector`? (El balanceador)**
+> El campo **`selector: app: mariadb`** es lo que **convierte al Service en balanceador**: busca todos los Pods activos con esa etiqueta y **reparte el tráfico automáticamente** entre ellos, sin importar si los Pods se reinician, cambian de IP o se escalan.
 
 ![Edición de mariadb-srv.yaml con targetPort: db-port](../img/services/02-mariadb-srv-targetport.png)
 
