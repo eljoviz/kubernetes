@@ -11,9 +11,9 @@ flowchart LR
 ```
 
 ### ¿Para qué sirve?
-1. **Conectar microservicios dentro del clúster:** permite que un frontend (por ejemplo `guestbook`) se comunique con un backend (`redis` o `mariadb`) usando su nombre DNS interno en lugar de IPs efímeras de Pods.
-2. **Balanceo de carga:** reparte automáticamente el tráfico entre todas las réplicas activas de un Deployment.
-3. **Exposición al exterior:** permite publicar aplicaciones fuera del clúster.
+1. **Hacer de intermediario entre Deployments (microservicios):** permite que un Deployment (por ejemplo `guestbook` o una app web) se comunique con otro Deployment (`redis` o `mariadb`) a través de un nombre DNS interno estable, sin acoplarse a las IPs efímeras de sus Pods.
+2. **Balancear la carga entre los Pods:** si un Deployment tiene múltiples réplicas, el `Service` reparte automáticamente las peticiones entre todos los Pods activos que coincidan con su `selector`.
+3. **Exponer aplicaciones al exterior:** permite publicar servicios fuera del clúster (`NodePort` / `LoadBalancer`).
 
 ---
 
