@@ -159,7 +159,7 @@ spec:
 > **[2] ¿Para qué sirve `selector`? (El balanceador)**
 > El campo **`selector: app: mariadb`** es lo que **convierte al Service en balanceador**: busca todos los Pods activos con esa etiqueta y **reparte el tráfico automáticamente** entre ellos, sin importar si los Pods se reinician, cambian de IP o se escalan.
 
-![Edición de mariadb-srv.yaml con targetPort: db-port](../img/services/02-mariadb-srv-targetport.png)
+![Edición de mariadb-srv.yaml con targetPort: db-port](../img/services/02-mariadb-srv-targetport-anotado.png)
 
 ### 3. Comandos de despliegue y verificación
 ```bash
