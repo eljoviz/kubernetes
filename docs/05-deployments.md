@@ -275,7 +275,105 @@ kubectl rollout history deployment.apps/mediawiki
 
 ---
 
-## 5.7 Tabla Comparativa Final de Objetos
+## 5.7 Práctica 3: Despliegue Multicapa Guestbook + Redis (Tarea 5.4)
+
+En esta práctica desplegamos una aplicación formada por dos microservicios independientes: un **frontend** web en Python (`iesgn/guestbook`, 3 réplicas en el puerto `5000`) y un **backend** de base de datos en memoria (`redis`, 1 réplica en el puerto `6379`).
+
+### 1. Despliegue del Frontend (`guestbook-deployment.yaml`)
+```yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: guestbook
+  labels:
+    app: guestbook
+    tier: frontend
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: guestbook
+      tier: frontend
+  template:
+    metadata:
+      labels:
+        app: guestbook
+        tier: frontend
+    spec:
+      containers:
+      - name: contenedor-guestbook
+        image: iesgn/guestbook
+        ports:
+          - name: http-server
+            containerPort: 5000
+```
+
+Aplicamos el manifiesto y verificamos que se crean las 3 réplicas del Deployment `guestbook`:
+
+```bash
+kubectl apply -f guestbook-deployment.yaml
+kubectl get all
+```
+
+![Despliegue de Guestbook con 3 réplicas](../img/deployments/20-tarea54-guestbook-apply.png)
+
+### 2. Despliegue del Backend (`redis-deployment.yaml`)
+```yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: redis
+  labels:
+    app: redis
+    tier: backend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: redis
+      tier: backend
+  template:
+    metadata:
+      labels:
+        app: redis
+        tier: backend
+    spec:
+      containers:
+        - name: contenedor-redis
+          image: redis
+          ports:
+            - name: redis-server
+              containerPort: 6379
+```
+
+Aplicamos el Deployment de `redis` y comprobamos que ambos Deployments conviven en el clúster:
+
+```bash
+kubectl apply -f redis-deployment.yaml
+kubectl get all
+```
+
+![Despliegue de Redis junto a Guestbook](../img/deployments/21-tarea54-redis-apply.png)
+
+### 3. Acceso al Frontend y por qué no conecta con Redis
+Redirigimos el puerto `8080` local al puerto `5000` del Deployment `guestbook`:
+
+```bash
+kubectl port-forward deployment.apps/guestbook 8080:5000
+```
+
+![Redirección de puertos hacia guestbook en el puerto 5000](../img/deployments/22-tarea54-port-forward.png)
+
+Al abrir `http://localhost:8080` en el navegador, la aplicación muestra **`Waiting for database connection...`**:
+
+![Guestbook esperando conexión con la base de datos](../img/deployments/23-tarea54-waiting-db-connection.png)
+
+> **¿Por qué no conectan los dos microservicios?**
+> Aunque tanto `guestbook` como `redis` están desplegados y corriendo, **falta crear un objeto `Service` entre medias** (por ejemplo, un `Service` llamado `redis` apuntando al puerto `6379` de los Pods del backend). Sin ese `Service`, Kubernetes no proporciona un nombre DNS interno ni una IP estable para que los Pods de `guestbook` puedan descubrir y conectarse al Pod de `redis`.
+
+---
+
+## 5.8 Tabla Comparativa Final de Objetos
 
 | Característica | Pod | ReplicaSet | Deployment |
 | :--- | :---: | :---: | :---: |
