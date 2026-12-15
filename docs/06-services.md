@@ -148,11 +148,14 @@ spec:
     port: 3306            # Puerto que expone el Service dentro del clúster
     targetPort: db-port   # 👈 Puerto destino dentro del Pod (referencia por nombre a db-port = 3306)
   selector:
-    app: mariadb
+    app: mariadb          # 👈 Selector de etiquetas: enlaza el Service con los Pods que tengan app=mariadb
 ```
 
 > **¿Qué hace `targetPort`?**
 > `targetPort` indica a qué **puerto real del contenedor (Pod)** debe redirigir el tráfico que llega al `port` del Service (`3306`). En lugar de repetir el número `3306`, aquí se usa el **nombre simbólico `db-port`** definido en `mariadb-deployment.yaml` (`ports -> name: db-port -> containerPort: 3306`). Esto permite cambiar el puerto interno del contenedor en el Deployment sin tener que modificar el Service.
+>
+> **¿Para qué sirve `selector`?**
+> El **`selector`** (`app: mariadb`) es la pieza que **convierte al Service en balanceador**: busca todos los Pods activos que tengan esa etiqueta en su `metadata.labels` y **reparte (balancea) el tráfico** entre ellos automáticamente, aunque los Pods se reinicien, cambien de IP o se escalen a más réplicas.
 
 ![Edición de mariadb-srv.yaml con targetPort: db-port](../img/services/02-mariadb-srv-targetport.png)
 
