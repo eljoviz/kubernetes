@@ -119,14 +119,23 @@ spec:
         - name: contenedor-mariadb
           image: mariadb
           ports:
-            - name: db-port
+            - name: db-port          # Nombre del puerto al que apuntará el Service
               containerPort: 3306
           env:
             - name: MYSQL_ROOT_PASSWORD
               value: my-password
 ```
 
-### 2. Service `ClusterIP` (`mariadb-srv.yaml`)
+Aplicamos el Deployment y comprobamos con `kubectl get all` que se crea el Deployment, su ReplicaSet y el Pod:
+
+```bash
+kubectl apply -f mariadb-deployment.yaml
+kubectl get all
+```
+
+![Despliegue del Deployment de MariaDB](../img/services/01-mariadb-apply-deployment.png)
+
+### 2. Service `ClusterIP` (`mariadb-srv.yaml`) y explicación de `targetPort`
 ```yaml
 apiVersion: v1
 kind: Service
@@ -136,11 +145,16 @@ spec:
   type: ClusterIP
   ports:
   - name: service-bd
-    port: 3306
-    targetPort: db-port
+    port: 3306            # Puerto que expone el Service dentro del clúster
+    targetPort: db-port   # 👈 Puerto destino dentro del Pod (referencia por nombre a db-port = 3306)
   selector:
     app: mariadb
 ```
+
+> **¿Qué hace `targetPort`?**
+> `targetPort` indica a qué **puerto real del contenedor (Pod)** debe redirigir el tráfico que llega al `port` del Service (`3306`). En lugar de repetir el número `3306`, aquí se usa el **nombre simbólico `db-port`** definido en `mariadb-deployment.yaml` (`ports -> name: db-port -> containerPort: 3306`). Esto permite cambiar el puerto interno del contenedor en el Deployment sin tener que modificar el Service.
+
+![Edición de mariadb-srv.yaml con targetPort: db-port](../img/services/02-mariadb-srv-targetport.png)
 
 ### 3. Comandos de despliegue y verificación
 ```bash
