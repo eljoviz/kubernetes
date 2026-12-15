@@ -386,4 +386,4 @@ Al abrir `http://localhost:8080` en el navegador, la aplicación muestra **`Wait
 | **Uso recomendado en producción** | Solo depuración/Jobs | Casi nunca directo | **Estándar Oficial Recomendado** |
 
 ---
-[⬅️ 4. ReplicaSets](04-replica-sets.md) | [Volver al Índice](../README.md)
+[⬅️ 4. ReplicaSets](04-replica-sets.md) | [Volver al Índice](../README.md) | [Siguiente: 6. Services ➡️](06-services.md)
