@@ -89,7 +89,15 @@ spec:
 
 ```bash
 kubectl apply -f frontend-srv.yaml
+kubectl get all
+minikube ip
 ```
+
+El Service `temperaturas-frontend` asigna el puerto **`31089`** (`3000:31089/TCP`) en la IP de Minikube (`192.168.49.2`). Al abrir `http://192.168.49.2:31089` en el navegador:
+* El frontend responde correctamente (indicando qué Pod atendió la petición: `hostname: temperaturas-frontend-6dc64b9769-rr6d5`).
+* Muestra **`No puedo conectar con el servidor de temperaturas...`** porque aún falta desplegar el backend y su Service `temperaturas-backend`.
+
+![Servicio NodePort del frontend y acceso desde navegador](../img/temperaturas/02-frontend-service-nodeport.jpg)
 
 ---
 
