@@ -195,7 +195,7 @@ spec:
 
 ---
 
-## 7.7 Comprobación y Acceso
+## 7.7 Comprobación, Acceso y Esquema Final Relleno
 
 ```bash
 # Ver Deployments, ReplicaSets, Pods y Services
@@ -208,5 +208,10 @@ kubectl get endpoints
 minikube service temperaturas-frontend --url
 ```
 
+### Esquema de la práctica relleno con los datos reales del clúster
+A continuación se muestra el esquema completo con los nombres reales de los **Deployments**, **ReplicaSets**, **Pods**, **ClusterIPs** y el puerto **NodePort (`31089`)** generados durante la práctica:
+
+![Esquema completo relleno con los datos reales del clúster](../img/temperaturas/04-esquema-temperaturas-relleno.png)
+
 ---
-[⬅️ 6. Services](06-services.md) | [Volver al Índice](../README.md)
+[⬅️ 6. Services](06-services.md) | [Volver al Índice](../README.md) | [Siguiente: 8. Despliegues con Helm ➡️](08-helm.md)
