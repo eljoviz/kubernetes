@@ -161,7 +161,12 @@ spec:
 
 ```bash
 kubectl apply -f backend-srv.yaml
+kubectl get all
 ```
+
+En la captura se aprecia tanto el Deployment `temperaturas-backend` (`1/1 Running`) como el nuevo Service **`service/temperaturas-backend`** de tipo `ClusterIP` (`10.101.168.124:5000/TCP`), listo para recibir peticiones internas desde los 3 Pods del frontend:
+
+![Despliegue del backend y su Service ClusterIP](../img/temperaturas/03-backend-deployment-and-service.jpg)
 
 ---
 
