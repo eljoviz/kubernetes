@@ -1,89 +1,139 @@
 # 8. Despliegue de Aplicaciones con Helm
 
 ## 8.1 ¿Qué es Helm?
-**Helm** es el **gestor de paquetes oficial de Kubernetes** (equivalente a `apt` en Ubuntu o `npm` en Node.js). Permite empaquetar, configurar, instalar, actualizar y revertir aplicaciones completas de Kubernetes (que suelen constar de varios Deployments, Services, ConfigMaps, Secrets, Ingress, etc.) mediante un único comando.
+**Helm** es el **gestor de paquetes oficial de Kubernetes** (equivalente a `apt` en Ubuntu o `winget` en Windows). Se instala en el equipo desde el que se administra el clúster, al igual que `kubectl`, y permite empaquetar, configurar, instalar, actualizar y revertir aplicaciones completas mediante un único comando.
 
 ### Conceptos clave de Helm
 * **Chart:** Es el **paquete** de Helm. Contiene todas las plantillas YAML necesarias para desplegar una aplicación en Kubernetes junto con un fichero `values.yaml` de configuración por defecto.
-* **Repository (Repositorio):** Servidor o catálogo donde se almacenan y comparten *Charts* (por ejemplo, **Artifact Hub** o repositorios como `bitnami`).
-* **Release:** Es una **instancia concreta** de un *Chart* desplegada en tu clúster. Puedes instalar el mismo *Chart* varias veces con distintos nombres de *Release* (por ejemplo, `mi-wordpress-dev` y `mi-wordpress-prod`).
-* **`values.yaml`:** Archivo donde se personalizan los parámetros del *Chart* (número de réplicas, contraseñas, tipo de Service, almacenamiento, etc.) sin tocar las plantillas internas.
+* **Repository (Repositorio):** Catálogo remoto donde se almacenan y distribuyen *Charts* (por ejemplo, `bitnami`).
+* **Release:** Es una **instancia concreta** de un *Chart* desplegada en tu clúster (por ejemplo, `mi-wordpress`).
+* **`values.yaml`:** Archivo donde se personalizan los parámetros del *Chart* (usuario, contraseña, tipo de Service, almacenamiento, réplicas, etc.).
 
 ```mermaid
 flowchart LR
-    Repo["Repositorio Helm (ej. Bitnami)"] -->|"helm repo add / pull"| Chart["Chart (Plantillas YAML + values.yaml)"]
-    Chart -->|"helm install mi-app ..."| Rel["Release en Kubernetes"]
-    Rel --> D["Deployments + Services + Pods + PVCs"]
+    Repo["Repositorio Bitnami"] -->|"helm repo add / update"| Chart["Chart (bitnami/wordpress)"]
+    Chart -->|"helm install mi-wordpress ..."| Rel["Release en Kubernetes"]
+    Rel --> D["Deployments + StatefulSet MariaDB + Services + PVC"]
 ```
 
 ---
 
-## 8.2 Instalación de Helm en Ubuntu / Linux
+## 8.2 Instalación de Helm
 
+### En Linux (Ubuntu / Debian) — Helm 4
 ```bash
-# Descargar e instalar mediante el script oficial
-curl -fsSL https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash
+# Descarga el script oficial de instalación de Helm 4
+curl -fsSL -o get_helm.sh https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-4
 
-# O mediante Snap / APT
-sudo snap install helm --classic
+# Asigna permisos de ejecución
+chmod 700 get_helm.sh
 
-# Comprobar la versión instalada
+# (Opcional) Revisa el contenido del script (pulsa q para salir)
+less get_helm.sh
+
+# Ejecuta el script y comprueba la instalación
+./get_helm.sh
 helm version
 ```
 
+### En Windows (PowerShell)
+```powershell
+winget install Helm.Helm
+# Cierra y vuelve a abrir PowerShell, luego comprueba:
+helm version
+```
+
+### Comprobación de acceso al clúster (ambos entornos)
+```bash
+kubectl get nodes
+helm list -A
+```
+
 ---
 
-## 8.3 Flujo de Trabajo y Comandos Esenciales
+## 8.3 Gestión de Repositorios de Charts
 
-### 1. Gestión de repositorios
 ```bash
-# Añadir un repositorio (ejemplo: Bitnami)
+# Añadir el repositorio de Bitnami y consultar los repositorios registrados
 helm repo add bitnami https://charts.bitnami.com/bitnami
-
-# Actualizar la lista de paquetes disponibles
-helm repo update
-
-# Listar los repositorios añadidos
 helm repo list
 
-# Buscar un Chart en los repositorios configurados
-helm search repo nginx
+# Actualizar los índices de Charts disponibles
+helm repo update
+
+# (Solo al finalizar la práctica) Eliminar el repositorio
+helm repo remove bitnami
 ```
 
-### 2. Instalar y personalizar un Chart (`helm install`)
+---
+
+## 8.4 Práctica: Despliegue de WordPress con Helm
+
+### 1. Buscar el Chart y consultar su información
 ```bash
-# Instalación básica con valores por defecto
-helm install mi-nginx bitnami/nginx
-
-# Instalación personalizando parámetros con --set
-helm install mi-nginx bitnami/nginx --set service.type=NodePort --set replicaCount=2
-
-# Instalación pasando un fichero personalizado de valores (-f)
-helm install mi-nginx bitnami/nginx -f mis-valores.yaml
-
-# Ver los valores configurables que admite un Chart
-helm show values bitnami/nginx
+helm search repo wordpress
+helm show chart bitnami/wordpress
 ```
 
-### 3. Gestión del ciclo de vida de una Release
+### 2. Instalar WordPress personalizando parámetros
+Instalamos la release `mi-wordpress` indicando usuario, contraseña y tipo de servicio `NodePort`:
+
 ```bash
-# Listar las aplicaciones (releases) instaladas en el clúster
+helm install mi-wordpress bitnami/wordpress \
+  --set wordpressUsername=admin \
+  --set wordpressPassword=Practica123 \
+  --set service.type=NodePort
+```
+
+### 3. Comprobar los recursos creados
+Esperamos a que tanto el Pod de WordPress como el de MariaDB estén en estado `1/1 Running`:
+
+```bash
 helm list
+kubectl get all
+kubectl get pvc
+kubectl get pods -w
+# Pulsa Ctrl+C para salir de la supervisión
+```
 
-# Ver el estado y notas de acceso de una release
-helm status mi-nginx
+### 4. Acceder a WordPress desde el navegador
+Consultamos la IP de Minikube y el puerto `NodePort` HTTP asignado (puerto `80`):
 
-# Actualizar una release con nuevos valores o nueva versión del Chart
-helm upgrade mi-nginx bitnami/nginx --set replicaCount=4
+```bash
+minikube ip
+kubectl get svc mi-wordpress
+```
 
-# Ver el historial de revisiones de la release
-helm history mi-nginx
+Accedemos desde el navegador a `http://<IP-MINIKUBE>:<NODEPORT>/wp-admin` (por ejemplo `http://192.168.49.2:31230/wp-admin`):
+* **Usuario:** `admin`
+* **Contraseña:** `Practica123` *(solo para laboratorio)*
 
-# Revertir (Rollback) a una revisión anterior
-helm rollback mi-nginx 1
+### 5. Desinstalar WordPress y limpiar el almacenamiento (PVC)
+```bash
+helm uninstall mi-wordpress
+kubectl get pvc
 
-# Desinstalar completamente la release y todos sus recursos de Kubernetes
-helm uninstall mi-nginx
+# Si quieres empezar desde cero, elimina el PVC de MariaDB si permanece
+# (Atención: se perderán los datos de la base de datos; comprueba antes su nombre)
+kubectl delete pvc data-mi-wordpress-mariadb-0
+```
+
+---
+
+## 8.5 Chuleta Rápida de Comandos Helm
+
+```bash
+helm version
+helm repo add <nombre> <url>
+helm repo update
+helm search repo <texto>
+helm show values <repo>/<chart>
+helm install <release> <repo>/<chart> --set clave=valor
+helm list -A
+helm upgrade <release> <repo>/<chart> --set clave=nuevo_valor
+helm history <release>
+helm rollback <release> <revision>
+helm uninstall <release>
 ```
 
 ---
