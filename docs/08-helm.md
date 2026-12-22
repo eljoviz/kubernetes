@@ -95,10 +95,17 @@ Esperamos a que tanto el Pod de WordPress como el de MariaDB estén en estado `1
 ```bash
 helm list
 kubectl get all
-kubectl get pvc
+kubectl get pv,pvc
 kubectl get pods -w
 # Pulsa Ctrl+C para salir de la supervisión
 ```
+
+En la captura se observa que Helm ha creado automáticamente todos los recursos de la aplicación:
+* **Pods:** `mi-wordpress-65f44ffb6d-gtz65` y `mi-wordpress-mariadb-0` ambos en `1/1 Running`.
+* **Services:** `mi-wordpress` (`NodePort`, puerto HTTP `80:31694/TCP` y HTTPS `443:31070/TCP`) y `mi-wordpress-mariadb` (`ClusterIP` en `3306/TCP`).
+* **Almacenamiento (`PV` / `PVC`):** `data-mi-wordpress-mariadb-0` (`8Gi`, `Bound`) y `mi-wordpress` (`10Gi`, `Bound`).
+
+![Recursos y almacenamiento creados por Helm para WordPress](../img/helm/02-wordpress-get-all-pv-pvc.png)
 
 ### 4. Acceder a WordPress desde el navegador
 Consultamos la IP de Minikube y el puerto `NodePort` HTTP asignado (puerto `80`):
