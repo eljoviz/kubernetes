@@ -115,9 +115,13 @@ minikube ip
 kubectl get svc mi-wordpress
 ```
 
-Accedemos desde el navegador a `http://<IP-MINIKUBE>:<NODEPORT>/wp-admin` (por ejemplo `http://192.168.49.2:31230/wp-admin`):
+Accedemos desde el navegador a `http://192.168.49.2:31694` (y `/wp-admin` para el panel de administración):
 * **Usuario:** `admin`
 * **Contraseña:** `Practica123` *(solo para laboratorio)*
+
+En la captura comprobamos la práctica completada: WordPress funcionando en `http://192.168.49.2:31694`, sesión iniciada como `admin` y una entrada publicada con imagen almacenada en la base de datos MariaDB y el volumen persistente:
+
+![WordPress desplegado con Helm funcionando en el navegador](../img/helm/03-wordpress-funcionando-navegador.png)
 
 ### 5. Desinstalar WordPress y limpiar el almacenamiento (PVC)
 ```bash
