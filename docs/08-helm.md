@@ -36,6 +36,10 @@ less get_helm.sh
 helm version
 ```
 
+En la captura se observa la descarga de `get_helm.sh`, la verificación de suma de comprobación y la instalación de **Helm v4.3.3** en `/usr/local/bin/helm`:
+
+![Instalación de Helm 4 en Ubuntu](../img/helm/01-instalacion-helm4.png)
+
 ### En Windows (PowerShell)
 ```powershell
 winget install Helm.Helm
