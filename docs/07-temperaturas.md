@@ -56,7 +56,12 @@ spec:
 
 ```bash
 kubectl apply -f frontend-deployment.yaml
+kubectl get all
 ```
+
+Comprobamos que se crean el Deployment `temperaturas-frontend`, su ReplicaSet asociado y las **3 réplicas de Pods** en estado `1/1 Running`:
+
+![Despliegue del frontend de Temperaturas con 3 réplicas](../img/temperaturas/01-frontend-deployment.png)
 
 ---
 
