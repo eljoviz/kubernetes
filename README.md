@@ -22,6 +22,7 @@ Haz clic en cualquiera de los apartados para acceder a su documentación complet
 | **4** | **ReplicaSets** | Controlador de disponibilidad, selección por etiquetas (`matchLabels`), prueba de autocuración (*Self-Healing*) y escalado de réplicas. | [📖 Ver Apartado 4](docs/04-replica-sets.md) |
 | **5** | **Deployments** | Gestión avanzada de aplicaciones, actualizaciones progresivas (*Rolling Updates*) sin caída de servicio, historial de versiones y *Rollback*. | [📖 Ver Apartado 5](docs/05-deployments.md) |
 | **6** | **Services** | Comunicación estable entre microservicios, balanceo de carga, DNS interno y diferencias entre `ClusterIP` y `NodePort`. | [📖 Ver Apartado 6](docs/06-services.md) |
+| **7** | **Aplicación Temperaturas** | Despliegue multicapa completo (Frontend 3 réplicas + Backend API + Services `NodePort`/`ClusterIP` + Ingress). | [📖 Ver Apartado 7](docs/07-temperaturas.md) |
 
 ---
 
@@ -72,6 +73,7 @@ kubernetes/
 │   ├── 04-replica-sets.md  # 4. Controladores de réplicas y Self-Healing
 │   └── 05-deployments.md   # 5. Despliegues continuos, Rolling Updates y Rollback
 │   └── 06-services.md      # 6. Servicios (ClusterIP, NodePort) y acceso a aplicaciones
+│   └── 07-temperaturas.md  # 7. Despliegue multicapa de la aplicación Temperaturas
 ├── img/                    # Esquemas visuales y diagramas de arquitectura
 │   ├── .gitkeep
 │   └── arquitectura_k8s.svg

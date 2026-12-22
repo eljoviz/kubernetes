@@ -192,4 +192,4 @@ kubectl delete -f <archivo-srv.yaml>
 ```
 
 ---
-[⬅️ 5. Deployments](05-deployments.md) | [Volver al Índice](../README.md)
+[⬅️ 5. Deployments](05-deployments.md) | [Volver al Índice](../README.md) | [Siguiente: 7. Aplicación Temperaturas ➡️](07-temperaturas.md)
